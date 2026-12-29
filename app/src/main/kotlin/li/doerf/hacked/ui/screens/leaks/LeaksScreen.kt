@@ -179,7 +179,7 @@ fun LeaksScreen() {
                     blocks.forEach { block ->
                         when (block) {
                             is LeaksBlock.Group -> {
-                                itemsIndexed(block.sites, key = { _, site -> site.id }) { index, site ->
+                                itemsIndexed(block.sites, key = { _, site -> site.id!! }) { index, site ->
                                     Column {
                                         SiteRow(site = site, onClick = { expandedId = site.id })
                                         if (index != block.sites.lastIndex) {
@@ -235,9 +235,9 @@ private fun SiteRow(site: BreachedSite, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(site.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
+            Text(site.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
             Text(
-                "${NumberFormat.getNumberInstance().format(site.pwnCount)} accounts · ${DateTimeFormat.forPattern("yyyy/MM/dd").print(site.breachDate)}",
+                "${NumberFormat.getNumberInstance().format(site.pwnCount!!)} accounts · ${DateTimeFormat.forPattern("yyyy/MM/dd").print(site.breachDate!!)}",
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodySmall,
@@ -279,22 +279,22 @@ private fun ExpandedSiteCard(site: BreachedSite, onToggle: () -> Unit) {
                         AsyncImage(model = site.logoPath, contentDescription = null, modifier = Modifier.size(34.dp))
                         Spacer(Modifier.width(12.dp))
                     }
-                    Text(site.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(site.title.orEmpty(), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Icon(Icons.Filled.ExpandLess, contentDescription = null)
                 }
                 Spacer(Modifier.height(8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LabeledValue(stringResource(R.string.label_domain), site.domain)
-                    LabeledValue(stringResource(R.string.label_breach_date), DateTimeFormat.forPattern("yyyy/MM/dd").print(site.breachDate))
-                    LabeledValue(stringResource(R.string.label_accounts_affected), NumberFormat.getNumberInstance().format(site.pwnCount))
-                    LabeledValue(stringResource(R.string.label_compromised_data), site.dataClasses)
+                    LabeledValue(stringResource(R.string.label_domain), site.domain.orEmpty())
+                    LabeledValue(stringResource(R.string.label_breach_date), DateTimeFormat.forPattern("yyyy/MM/dd").print(site.breachDate!!))
+                    LabeledValue(stringResource(R.string.label_accounts_affected), NumberFormat.getNumberInstance().format(site.pwnCount!!))
+                    LabeledValue(stringResource(R.string.label_compromised_data), site.dataClasses.orEmpty())
                     if (site.hasAdditionalFlags()) {
                         LabeledValue(stringResource(R.string.label_additional_flags), flagsText(context, site))
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    HtmlCompat.fromHtml(site.description, HtmlCompat.FROM_HTML_MODE_COMPACT).toString(),
+                    HtmlCompat.fromHtml(site.description.orEmpty(), HtmlCompat.FROM_HTML_MODE_COMPACT).toString(),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

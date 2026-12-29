@@ -128,7 +128,7 @@ fun AccountDetailScreen(onBack: () -> Unit) {
                     modifier = Modifier.padding(12.dp)
                 )
                 LazyColumn(Modifier.fillMaxSize(), state = listState) {
-                    itemsIndexed(breaches, key = { _, breach -> breach.id }) { index, breach ->
+                    itemsIndexed(breaches, key = { _, breach -> breach.id!! }) { index, breach ->
                         BreachCard(breach) {
                             scope.launch {
                                 // Acknowledging moves this card to the end of the (re-sorted)

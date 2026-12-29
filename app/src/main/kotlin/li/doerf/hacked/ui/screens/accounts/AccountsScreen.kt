@@ -156,7 +156,7 @@ fun AccountsScreen(onAccountClick: (Long) -> Unit) {
                     )
                 }
             } else {
-                val needingAttention = accounts.count { it.hacked }
+                val needingAttention = accounts.count { it.hacked == true }
                 val unresolvedCount = accounts.sumOf { (it.numBreaches ?: 0) - (it.numAcknowledgedBreaches ?: 0) }
                 val checkingCount = accounts.count { it.isChecking() }
                 AccountsSummaryBanner(
@@ -191,11 +191,11 @@ fun AccountsScreen(onAccountClick: (Long) -> Unit) {
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                 ) {
                     LazyColumn(Modifier.fillMaxWidth(), state = listState) {
-                        itemsIndexed(accounts, key = { _, account -> account.id }) { index, account ->
+                        itemsIndexed(accounts, key = { _, account -> account.id!! }) { index, account ->
                             Column {
                                 AccountRow(account, onClick = {
                                     NotificationHelper.cancelAll(context)
-                                    onAccountClick(account.id)
+                                    onAccountClick(account.id!!)
                                 })
                                 if (index != accounts.lastIndex) {
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -355,7 +355,7 @@ private fun AccountRow(account: Account, onClick: () -> Unit) {
     val isChecking = account.isChecking()
     val style = when {
         isChecking -> RowStyle(status.unchecked, stringResource(R.string.account_state_checking), 0, cs.surface, cs.onSurfaceVariant)
-        account.hacked -> RowStyle(status.breached, stringResource(R.string.account_state_needs_attention), numBreaches - numAcknowledged, cs.errorContainer, cs.onErrorContainer)
+        account.hacked == true -> RowStyle(status.breached, stringResource(R.string.account_state_needs_attention), numBreaches - numAcknowledged, cs.errorContainer, cs.onErrorContainer)
         account.lastChecked == null -> RowStyle(status.unchecked, stringResource(R.string.account_state_not_checked), 0, cs.surface, cs.onSurfaceVariant)
         numBreaches == 0 -> RowStyle(status.clean, stringResource(R.string.account_state_clean), 0, cs.surface, cs.onSurfaceVariant)
         else -> RowStyle(status.acknowledged, stringResource(R.string.account_state_acknowledged), numBreaches, cs.surface, cs.onSurfaceVariant)
@@ -379,7 +379,7 @@ private fun AccountRow(account: Account, onClick: () -> Unit) {
             )
         }
         Column(Modifier.weight(1f)) {
-            Text(account.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
+            Text(account.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
             Text(
                 style.stateText,
                 maxLines = 1,

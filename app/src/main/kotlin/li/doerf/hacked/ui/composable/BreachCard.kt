@@ -46,7 +46,7 @@ import java.text.NumberFormat
 fun BreachCard(breach: Breach, onAcknowledge: () -> Unit) {
     val status = MaterialTheme.statusColors
     val context = LocalContext.current
-    val edgeColor = if (breach.acknowledged) status.acknowledged else status.breached
+    val edgeColor = if (breach.acknowledged == true) status.acknowledged else status.breached
     val dtfOut = remember { DateTimeFormat.forPattern("yyyy/MM/dd") }
 
     Card(
@@ -64,12 +64,12 @@ fun BreachCard(breach: Breach, onAcknowledge: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     BreachLogo(breach)
                     Spacer(Modifier.width(12.dp))
-                    Text(breach.title, style = MaterialTheme.typography.titleMedium)
+                    Text(breach.title.orEmpty(), style = MaterialTheme.typography.titleMedium)
                 }
                 Spacer(Modifier.height(8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LabeledValue(stringResource(R.string.label_domain), breach.domain)
-                    LabeledValue(stringResource(R.string.label_breach_date), dtfOut.print(breach.breachDate))
+                    LabeledValue(stringResource(R.string.label_domain), breach.domain.orEmpty())
+                    LabeledValue(stringResource(R.string.label_breach_date), dtfOut.print(breach.breachDate!!))
                     breach.pwnCount?.takeIf { it > 0 }?.let { count ->
                         LabeledValue(stringResource(R.string.label_accounts_affected), NumberFormat.getNumberInstance().format(count))
                     }
@@ -88,10 +88,10 @@ fun BreachCard(breach: Breach, onAcknowledge: () -> Unit) {
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    HtmlCompat.fromHtml(breach.description, HtmlCompat.FROM_HTML_MODE_COMPACT).toString(),
+                    HtmlCompat.fromHtml(breach.description.orEmpty(), HtmlCompat.FROM_HTML_MODE_COMPACT).toString(),
                     style = MaterialTheme.typography.bodyMedium
                 )
-                if (!breach.acknowledged) {
+                if (breach.acknowledged != true) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = onAcknowledge) {
                             Text(stringResource(R.string.acknowledge))
@@ -121,11 +121,11 @@ private fun BreachLogo(breach: Breach) {
                 if (painter.state is AsyncImagePainter.State.Success) {
                     SubcomposeAsyncImageContent()
                 } else {
-                    BreachLogoFallback(breach.title)
+                    BreachLogoFallback(breach.title.orEmpty())
                 }
             }
         } else {
-            BreachLogoFallback(breach.title)
+            BreachLogoFallback(breach.title.orEmpty())
         }
     }
 }

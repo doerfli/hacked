@@ -16,7 +16,7 @@ fun flagsText(context: Context, verified: Boolean, fabricated: Boolean, retired:
 }
 
 fun flagsText(context: Context, breach: Breach): String =
-    flagsText(context, breach.verified, breach.fabricated, breach.retired, breach.sensitive, breach.spamList)
+    flagsText(context, breach.verified == true, breach.fabricated == true, breach.retired == true, breach.sensitive == true, breach.spamList == true)
 
 fun flagsText(context: Context, site: BreachedSite): String =
-    flagsText(context, site.verified, site.fabricated, site.retired, site.sensitive, site.spamList)
+    flagsText(context, site.verified == true, site.fabricated == true, site.retired == true, site.sensitive == true, site.spamList == true)

@@ -37,14 +37,14 @@ class AccountDetailViewModel(
             breach.acknowledged = true
             breachDao.update(breach)
             Analytics.trackCustomEvent(CustomEvent.BREACH_ACKNOWLEDGED)
-            updateAccountIsHacked(breach.account)
+            updateAccountIsHacked(breach.account!!)
             withContext(Dispatchers.Main) { onDone() }
         }
     }
 
     private fun updateAccountIsHacked(accountId: Long) {
         for (account in accountDao.findById(accountId)) {
-            if (!account.hacked) continue
+            if (account.hacked != true) continue
             AccountHelper(getApplication()).updateBreachCounts(account)
             if (breachDao.countUnacknowledged(accountId) == 0L) {
                 account.hacked = false

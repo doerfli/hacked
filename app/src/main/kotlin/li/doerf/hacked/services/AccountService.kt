@@ -61,7 +61,7 @@ class AccountService(private val application: Application) {
         checkNewAccount(ids)
     }
 
-    private fun checkNewAccount(ids: MutableList<Long>) {
+    private fun checkNewAccount(ids: List<Long>) {
         val inputData = Data.Builder()
                 .putLong(HIBPAccountCheckerWorker.KEY_ID, ids[0])
                 .build()
