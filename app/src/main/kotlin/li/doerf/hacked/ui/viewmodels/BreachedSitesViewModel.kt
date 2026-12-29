@@ -25,7 +25,7 @@ class BreachedSitesViewModel(application: Application) : AndroidViewModel(applic
     val breachesSites: LiveData<List<BreachedSite>>?
         get() {
             if (myBreachedSites == null) {
-                myBreachedSites = myBreachedSitesDao.allLD
+                myBreachedSites = myBreachedSitesDao.getAllLD()
             }
             return myBreachedSites
         }
@@ -77,16 +77,16 @@ class BreachedSitesViewModel(application: Application) : AndroidViewModel(applic
             when(o) {
                 Order.NAME -> {
                     if (filter.trim { it <= ' ' } == "") {
-                        return@switchMap myBreachedSitesDao.allLD
+                        return@switchMap myBreachedSitesDao.getAllLD()
                     } else {
                         return@switchMap myBreachedSitesDao.getAllByName("%$filter%")
                     }
                 }
                 Order.COUNT -> {
-                    return@switchMap myBreachedSitesDao.allByPwnCountLD
+                    return@switchMap myBreachedSitesDao.getAllByPwnCountLD()
                 }
                 Order.DATE -> {
-                    return@switchMap myBreachedSitesDao.allByDateAddedLD
+                    return@switchMap myBreachedSitesDao.getAllByDateAddedLD()
                 }
             }
 

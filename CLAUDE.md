@@ -4,9 +4,9 @@ Android app (`li.doerf.hacked`) that checks accounts and passwords against Have 
 
 ## Stack
 
-- Kotlin + Java (mixed; new code is Kotlin), AGP 9.4.0, Gradle 9.7.1, Kotlin 2.1.10
+- Kotlin only (sources in `app/src/main/kotlin`), AGP 9.4.0, Gradle 9.7.1, Kotlin 2.1.10
 - Jetpack Compose + Material 3 (BOM `compose_bom_version` in `gradle.properties`) — the UI layer is being migrated to Compose on `feature/ui-redesign-v4`; see "UI redesign" below
-- Room for local storage (`db/`), RxJava2 (`room-rxjava2`) still present for some DAOs, newer code uses `LiveData`/`StateFlow`
+- Room for local storage (`db/`, compiled with KSP; entity properties are nullable because the columns are — making one non-null changes the schema and needs a migration), RxJava2 (`room-rxjava2`) still present for some DAOs, newer code uses `LiveData`/`StateFlow`
 - WorkManager for background sync (`remote/hibp/*Worker.kt`)
 - `compileSdk`/`targetSdk` 37, `minSdk` 26, `jvmTarget`/source/target compatibility 17 (app's compiled bytecode target — separate from the Gradle daemon's own runtime, pinned to JDK 21 via `gradle/gradle-daemon-jvm.properties`, which CI's `setup-java` step matches directly)
 
@@ -26,7 +26,7 @@ Migrating from AppCompat/XML/Fragment/RecyclerView-Adapter to Compose + Material
 - `ui/theme/` — `Color.kt` (verdant light palette / deep teal dark palette, deliberately different hue per theme, not just lightness), `StatusColors.kt` (`LocalStatusColors` — breached/acknowledged/clean/unchecked, status color must never be the sole signal, always paired with text), `Theme.kt` (`HackedTheme`), `Type.kt`
 - `ui/screens/{accounts,passwords,leaks,firstuse,settings}/` — the Compose screens; `ui/HackedApp.kt` hosts the `NavHost` + bottom `NavigationBar` for the first four. `SettingsScreen` is not in that NavHost — it's launched from `AppOverflowMenu` as its own `SettingsActivity` (`setContent { HackedTheme { SettingsScreen(...) } }`), since threading it into the shared NavHost would require plumbing a navigation callback through every screen's overflow menu for one destination. Same pattern for any other Compose screen reached only via `startActivity` rather than the bottom nav.
 - `ui/composable/` — shared pieces (`BreachCard`, `LabeledValue`, `HtmlLinkText`, `AppOverflowMenu`)
-- Legacy Java ViewModels (`AccountViewModel`, `BreachViewModel`) are bridged into Compose via `observeAsState()` (needs `runtime-livedata`); new Kotlin ViewModels use `StateFlow` + `collectAsStateWithLifecycle()`. Don't rewrite the legacy ones just to switch bridging style — it's working, low-value churn.
+- Older `LiveData` ViewModels (`AccountViewModel`, `BreachViewModel`) are bridged into Compose via `observeAsState()` (needs `runtime-livedata`); newer ViewModels use `StateFlow` + `collectAsStateWithLifecycle()`. Don't rewrite the older ones just to switch bridging style — it's working, low-value churn.
 
 ### Compose gotchas hit during this migration (read before touching layout code)
 

@@ -137,7 +137,7 @@ class BreachedSitesWorker(private val context: Context, params: WorkerParameters
         }
         site.pwnCount = ba.pwnCount
         site.description = ba.description
-        site.dataClasses = if (ba.dataClasses != null) StringHelper.join(ba.dataClasses, ", ") else ""
+        site.dataClasses = if (ba.dataClasses != null) StringHelper.join(ba.dataClasses!!, ", ") else ""
         site.verified = ba.isVerified
         site.retired = ba.isRetired
         site.fabricated = ba.isFabricated

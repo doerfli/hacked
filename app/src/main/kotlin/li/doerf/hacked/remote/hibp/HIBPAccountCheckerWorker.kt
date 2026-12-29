@@ -100,7 +100,7 @@ class HIBPAccountCheckerWorker(private val context: Context, params: WorkerParam
         Log.d(LOGTAG, "starting check for breaches")
         var accountsToCheck: MutableList<Account> = ArrayList()
         if (id < 0) {
-            accountsToCheck.addAll(myAccountDao.all)
+            accountsToCheck.addAll(myAccountDao.getAll())
         } else {
             Log.d(LOGTAG, "only id $id")
             accountsToCheck.addAll(myAccountDao.findById(id))
@@ -114,7 +114,7 @@ class HIBPAccountCheckerWorker(private val context: Context, params: WorkerParam
             Log.d(LOGTAG, "Checking for account ($index): " + account.name)
             account.checkRequestedAt = System.currentTimeMillis()
             myAccountDao.update(account)
-            sendSearch(account.name, device_token)
+            sendSearch(account.name!!, device_token)
         }
         Log.d(LOGTAG, "finished checking for breaches")
     }

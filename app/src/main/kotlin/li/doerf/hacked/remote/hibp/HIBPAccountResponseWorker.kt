@@ -94,9 +94,9 @@ class HIBPAccountResponseWorker(private val context: Context, workerParams: Work
     }
 
     private fun updateAccount(account: Account, foundNewBreach: Boolean) {
-        account.setLastChecked(DateTime.now())
+        account.lastChecked = DateTime.now().millis
         account.checkRequestedAt = null
-        if (foundNewBreach && !account.hacked) {
+        if (foundNewBreach && account.hacked != true) {
             account.hacked = true
         }
         if (foundNewBreach) {
@@ -120,14 +120,14 @@ class HIBPAccountResponseWorker(private val context: Context, workerParams: Work
     }
 
     private suspend fun updateBreachedAccount(existing: Breach) {
-        val lastCheckedDate = DateTime(existing.lastChecked)
+        val lastCheckedDate = DateTime(existing.lastChecked!!)
 
         if (lastCheckedDate.isAfter(DateTime.now().minusWeeks(2))) {
             Log.d(TAG, "last check within last 14 days");
             return
         }
 
-        val ba = getBreachedAccount(existing.name)
+        val ba = getBreachedAccount(existing.name!!)
 
         if (existing.modifiedDate == DateTime.parse(ba.modifiedDate).millis) {
             // no update to data
@@ -143,7 +143,7 @@ class HIBPAccountResponseWorker(private val context: Context, workerParams: Work
         existing.modifiedDate = DateTime.parse(ba.modifiedDate).millis
         existing.pwnCount = ba.pwnCount
         existing.description = ba.description
-        existing.dataClasses = if (ba.dataClasses != null) StringHelper.join(ba.dataClasses, ", ") else ""
+        existing.dataClasses = if (ba.dataClasses != null) StringHelper.join(ba.dataClasses!!, ", ") else ""
         existing.verified = ba.isVerified
         existing.fabricated = ba.isFabricated
         existing.retired = ba.isRetired
@@ -168,7 +168,7 @@ class HIBPAccountResponseWorker(private val context: Context, workerParams: Work
         newBreach.modifiedDate = DateTime.parse(ba.modifiedDate).millis
         newBreach.pwnCount = ba.pwnCount
         newBreach.description = ba.description
-        newBreach.dataClasses = if (ba.dataClasses != null) StringHelper.join(ba.dataClasses, ", ") else ""
+        newBreach.dataClasses = if (ba.dataClasses != null) StringHelper.join(ba.dataClasses!!, ", ") else ""
         newBreach.verified = ba.isVerified
         newBreach.fabricated = ba.isFabricated
         newBreach.retired = ba.isRetired
